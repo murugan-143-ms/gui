@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediCare+ Hospital Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Landing Page -->
+    <div id="landingPage" class="page active">
+        <nav class="navbar">
+            <div class="logo">MediCare+</div>
+            <ul class="nav-links">
+                <li><a onclick="showPage('landingPage')">Home</a></li>
+                <li><a onclick="showPage('loginPage')">Login</a></li>
+            </ul>
+        </nav>
+
+        <section class="hero">
+            <h1>Next-Gen Hospital Management</h1>
+            <p>Streamline operations, enhance patient care, and boost efficiency</p>
+            <button class="cta-btn" onclick="showPage('loginPage')">Get Started</button>
+        </section>
+    </div>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="page">
+        <div class="login-container">
+            <div class="login-box">
+                <h2>🏥 MediCare+ Login</h2>
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="username" placeholder="Enter username" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="password" placeholder="Enter password" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Role</label>
+                        <select id="role">
+                            <option value="admin">Administrator</option>
+                            <option value="doctor">Doctor</option>
+                            <option value="nurse">Nurse</option>
+                            <option value="receptionist">Receptionist</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary">Login</button>
+                </form>
+                <p style="text-align: center; margin-top: 1rem; color: #666;">
+                    Demo: admin/admin123
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div id="dashboardPage" class="page">
+        <nav class="navbar">
+            <div class="logo">MediCare+</div>
+            <ul class="nav-links">
+                <li><a onclick="showSection('overview')">Overview</a></li>
+                <li><a onclick="showSection('patients')">Patients</a></li>
+                <li><a onclick="showSection('appointments')">Appointments</a></li>
+                <li><button class="logout-btn" onclick="logout()">Logout</button></li>
+            </ul>
+        </nav>
+
+        <div class="dashboard-container">
+            <div class="welcome-banner">
+                <h2>Welcome, <span id="userName">Admin</span>! 👋</h2>
+                <p>Today is <span id="currentDate"></span></p>
+            </div>
+
+            <!-- Overview Section -->
+            <div id="overviewSection">
+                <div class="stats-grid">
+                    <div class="stat-card" onclick="showSection('patients')">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-number" id="totalPatients">248</div>
+                        <div class="stat-label">Total Patients</div>
+                    </div>
+                    <div class="stat-card" onclick="showSection('appointments')">
+                        <div class="stat-icon">📅</div>
+                        <div class="stat-number" id="todayAppointments">32</div>
+                        <div class="stat-label">Today's Appointments</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🛏️</div>
+                        <div class="stat-number" id="availableBeds">45</div>
+                        <div class="stat-label">Available Beds</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">👨‍⚕️</div>
+                        <div class="stat-number" id="activeDoctors">28</div>
+                        <div class="stat-label">Active Doctors</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Patients Section -->
+            <div id="patientsSection" class="management-section" style="display: none;">
+                <h3>Patient Management</h3>
+                <div class="btn-group">
+                    <button class="btn-secondary" onclick="openModal('addPatient')">➕ Add Patient</button>
+                    <button class="btn-secondary" onclick="refreshPatients()">🔄 Refresh</button>
+                </div>
+                <div class="table-container">
+                    <table id="patientsTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>Gender</th>
+                                <th>Contact</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patientsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Appointments Section -->
+            <div id="appointmentsSection" class="management-section" style="display: none;">
+                <h3>Appointment Management</h3>
+                <div class="btn-group">
+                    <button class="btn-secondary" onclick="openModal('addAppointment')">➕ Add Appointment</button>
+                    <button class="btn-secondary" onclick="refreshAppointments()">🔄 Refresh</button>
+                </div>
+                <div class="table-container">
+                    <table id="appointmentsTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Patient</th>
+                                <th>Doctor</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appointmentsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Patient Modal -->
+    <div id="addPatientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Patient</h3>
+                <button class="close-btn" onclick="closeModal('addPatient')">&times;</button>
+            </div>
+            <form onsubmit="addPatient(event)">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="patientName" required>
+                </div>
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="number" id="patientAge" required>
+                </div>
+                <div class="form-group">
+                    <label>Gender</label>
+                    <select id="patientGender">
+                        <option>Male</option>
+                        <option>Female</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Contact</label>
+                    <input type="tel" id="patientContact" required>
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <textarea id="patientAddress" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn-primary">Add Patient</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Appointment Modal -->
+    <div id="addAppointmentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Schedule Appointment</h3>
+                <button class="close-btn" onclick="closeModal('addAppointment')">&times;</button>
+            </div>
+            <form onsubmit="addAppointment(event)">
+                <div class="form-group">
+                    <label>Patient Name</label>
+                    <input type="text" id="appointmentPatient" required>
+                </div>
+                <div class="form-group">
+                    <label>Doctor</label>
+                    <select id="appointmentDoctor">
+                        <option>Dr. Sarah Johnson</option>
+                        <option>Dr. Michael Chen</option>
+                        <option>Dr. Emily Davis</option>
+                        <option>Dr. Robert Wilson</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="appointmentDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Time</label>
+                    <input type="time" id="appointmentTime" required>
+                </div>
+                <button type="submit" class="btn-primary">Schedule</button>
+            </form>
+        </div>
+    </div>
+
+
+    <script src="script.js"></script>
+</body>
+</html>
